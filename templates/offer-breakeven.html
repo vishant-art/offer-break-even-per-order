@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offer break-even</title>
+<style>
+/* Placeholder data for an example brand. Replace the OFFERS array and the text. */
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1c1d20;--soft:#5d6068;--line:#e2e4e8;--fixed:#5b5148;--product:#b8863b;--gift:#8a6fae;--left:#2f7d6d;--warn:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#171513;--panel:#211e1b;--ink:#f3efe8;--soft:#b3aa9d;--line:#37322c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 16px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:22px;margin:32px 0 6px}
+.sub{color:var(--soft);max-width:65ch}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--soft);margin:12px 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row{display:grid;grid-template-columns:minmax(8em,15em) minmax(0,1fr) 4em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.bar{display:flex;height:28px;border-radius:6px;overflow:hidden}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+.be{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.be.warn{color:var(--warn)}
+.need{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.need div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.need b{display:block;font-size:40px;line-height:1}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:600px){.row{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 3.4em;font-size:13px}.need{grid-template-columns:1fr}.bar div{font-size:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>What each order leaves after costs</h1>
+<p class="sub">Example brand. Every order costs about 350 before the product goes in the box (shipping, COD, payment fee, packing, returns). A lower single price eats most of the margin; extra units in the same order are cheap.</p>
+<div class="legend">
+  <span><i class="sw" style="background:var(--fixed)"></i>Fixed cost per order</span>
+  <span><i class="sw" style="background:var(--product)"></i>Product</span>
+  <span><i class="sw" style="background:var(--gift)"></i>Gifts</span>
+  <span><i class="sw" style="background:var(--left)"></i>Left to pay for ads</span>
+  <span>Right column: break-even sales / ad spend</span>
+</div>
+<div class="card" id="rows"></div>
+
+<h2>Orders needed for every 10,000 of ads, just to break even</h2>
+<div class="need" id="need"></div>
+<p class="note">Costs: shipping 70 (courier invoice), COD and payment 60, packing 30, returns allowance 190 (estimate, to confirm). Unit cost 110. Rows in red need a higher ratio than the account made last month (2.8).</p>
+</main>
+<script>
+const FIXED=350, UNIT=110, CURRENT_RATIO=2.8;
+const OFFERS=[ // label, price, units, gift cost
+  ["1 unit",899,1,0],["1 unit at 699",699,1,0],["699 less 10%",629,1,0],
+  ["2 units + gift",1399,2,60],["3 units + 2 gifts",1899,3,120],["Buy 1 Get 1",899,2,0]];
+const max=Math.max(...OFFERS.map(o=>o[1]));
+const seg=(v,c,t)=>v>0?`<div style="width:${v/max*100}%;background:var(--${c})">${v/max>0.1?t:''}</div>`:'';
+const calc=o=>{const[l,p,u,g]=o,prod=u*UNIT,left=p-FIXED-prod-g;return{l,p,prod,g,left,be:left>0?p/left:Infinity}};
+const rows=OFFERS.map(calc);
+document.getElementById('rows').innerHTML=rows.map(r=>`<div class="row"><span>${r.l}</span><div class="bar">${seg(FIXED,'fixed',FIXED)}${seg(r.prod,'product',r.prod)}${seg(r.g,'gift','')}${seg(r.left,'left',r.left)}</div><span class="be${r.be>CURRENT_RATIO?' warn':''}">${isFinite(r.be)?r.be.toFixed(2):'never'}</span></div>`).join('');
+document.getElementById('need').innerHTML=rows.slice(0,3).map(r=>`<div><b>${Math.round(10000/r.left)}</b>orders at ${r.l}, ${r.left} left per order</div>`).join('');
+</script>
+</body>
+</html>
