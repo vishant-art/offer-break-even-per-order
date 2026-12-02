@@ -73,7 +73,12 @@ def main():
             sys.exit("Give exactly two --calibrate rows.")
         rows = []
         for c in a.calibrate:
-            p, n, b = (float(x) for x in c.split(","))
+            try:
+                p, n, b = (float(x) for x in c.split(","))
+            except ValueError:
+                sys.exit(f"Bad --calibrate '{c}'. Use \"price,units,known_break_even\".")
+            if b <= 0:
+                sys.exit("Break-even in --calibrate must be above 0.")
             rows.append((p, n, b))
         f, u = calibrate(rows)
         print(f"Estimated fixed cost per order: {f:,.0f}")
@@ -102,6 +107,8 @@ def main():
         rows.append((label, price, net, product, gift, comm, left, be, need))
 
     w = max(len(r[0]) for r in rows) + 2
+    # Whole numbers for rupee-sized prices; two decimals for small prices such as 29.50 dollars.
+    d = 2 if any(r[1] != int(r[1]) or r[1] < 100 for r in rows) else 0
     head = f"{'Offer':<{w}}{'Price':>9}{'Net':>9}{'Fixed':>8}{'Product':>9}{'Gifts':>7}{'Comm.':>7}{'Left':>8}{'B/E':>7}{'Orders/' + format(a.spend, ',.0f'):>15}"
     print(head)
     print("-" * len(head))
@@ -109,22 +116,27 @@ def main():
         be_s = f"{be:.2f}" if be != float("inf") else "never"
         need_s = f"{need:,.0f}" if need != float("inf") else "-"
         flag = "  <- loses money on every order" if left <= 0 else ""
-        print(f"{label:<{w}}{price:>9,.0f}{net:>9,.0f}{a.fixed:>8,.0f}{product:>9,.0f}{gift:>7,.0f}{comm:>7,.0f}{left:>8,.0f}{be_s:>7}{need_s:>15}{flag}")
+        print(f"{label:<{w}}{price:>9,.{d}f}{net:>9,.{d}f}{a.fixed:>8,.{d}f}{product:>9,.{d}f}{gift:>7,.{d}f}{comm:>7,.{d}f}{left:>8,.{d}f}{be_s:>7}{need_s:>15}{flag}")
 
     if a.mix:
         weights = {}
         for part in a.mix.split(","):
-            k, v = part.rsplit(":", 1)
-            weights[k.strip()] = float(v)
+            try:
+                k, v = part.rsplit(":", 1)
+                weights[k.strip()] = float(v)
+            except ValueError:
+                sys.exit(f"Bad --mix part '{part}'. Use \"label:weight,label:weight\".")
         by = {r[0]: r for r in rows}
         missing = [k for k in weights if k not in by]
         if missing:
             sys.exit(f"--mix names not found in offers: {missing}")
         tot = sum(weights.values())
+        if tot <= 0:
+            sys.exit("--mix weights must add up to more than 0.")
         sales = sum(by[k][1] * v for k, v in weights.items()) / tot
         left = sum(by[k][6] * v for k, v in weights.items()) / tot
         print()
-        print(f"Blended ladder ({a.mix}): average order {sales:,.0f}, left {left:,.0f}, "
+        print(f"Blended ladder ({a.mix}): average order {sales:,.{d}f}, left {left:,.{d}f}, "
               f"break-even {sales / left:.2f}" if left > 0 else "Blended ladder loses money.")
 
 

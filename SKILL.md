@@ -14,7 +14,7 @@ This skill prices each offer down to "money left to pay for ads", and from that 
 - Before a price cut, a new pack, Buy 1 Get 1, or a free-gift ladder goes live.
 - When someone quotes "our ROAS target" and nobody can say where the number came from.
 - When ads look fine on ratio but the business is not making money.
-- As the margin input for a growth plan (pair with `revenue-target-growth-plan`) or a creator commission (pair with `creator-program-builder`).
+- As the margin input for a growth plan (pair with [`revenue-target-growth-plan`](https://github.com/vishant-art/revenue-target-growth-plan)) or a creator commission (pair with [`creator-program-builder`](https://github.com/vishant-art/creator-program-builder)).
 
 ## Inputs you need
 
@@ -48,7 +48,7 @@ If the brand will not share costs but will share its own break-even numbers for 
 - **Charge the fixed cost per order, never per unit.** Spreading shipping and COD across units makes single-unit offers look far better than they are.
 - **Include returns and cancelled COD in the fixed cost.** On COD-heavy stores a large share of orders never get paid for, and each one still costs shipping both ways. Leaving it out flatters every offer.
 - **Do not stack a percentage discount on the entry price.** A 10% cut on a 699 single drops the money left from 239 to 169 in the worked example: the break-even jumps from 2.9 to 3.7. Put the discount on the second and third unit instead.
-- **Gifts belong to the bigger orders.** A 60 gift on a 2-unit order barely moves the break-even; the same gift on a single unit can wipe out a third of its margin.
+- **Gifts belong to the bigger orders.** A 60 gift on a 2-unit order barely moves the break-even; the same gift on a 699 single takes a quarter of the 239 it leaves.
 - **Break-even is the floor. The target sits above it.** Running at break-even makes no profit, and agency fees, creative and salaries are not in these costs. Agree a target ratio with the founder (for example break-even + 0.5) and say what it pays for.
 - **Recalculate when costs change.** Courier rate changes, a new gift, or a move to prepaid-only changes every row.
 - **Use one currency and one tax treatment for every row.** Mixing gross prices with net costs is the most common silent error.
